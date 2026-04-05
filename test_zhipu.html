@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+            font-size: 16px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .logs {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f3e5f5;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .error {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #ffebee;
+            border-radius: 4px;
+            color: #c62828;
+            min-height: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI测试</h1>
+        
+        <div>
+            <label for="ai-function">选择AI功能：</label>
+            <select id="ai-function">
+                <option value="polish">AI润色</option>
+                <option value="continue">AI续写</option>
+                <option value="rewrite">AI古风改写</option>
+                <option value="translate">AI翻译</option>
+                <option value="summarize">AI摘要</option>
+            </select>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <label for="input-text">输入文本：</label>
+            <textarea id="input-text" rows="5" placeholder="请输入测试文本"></textarea>
+        </div>
+        
+        <div style="margin-top: 10px;">
+            <button id="test-button">测试AI</button>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <label for="output-text">AI回复：</label>
+            <textarea id="output-text" rows="10" placeholder="AI回复将显示在这里..." readonly></textarea>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <label for="log-content">日志：</label>
+            <div id="log-content" class="logs"></div>
+        </div>
+        
+        <div class="error">
+            <h3>错误信息：</h3>
+            <div id="error-message"></div>
+        </div>
+    </div>
+    
+    <script>
+        // 阿里云百炼AI配置
+        const aliConfig = {
+            endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+            apiKey: 'sk-457b68ae9699410abc2e8285b3cb6a18',
+            model: 'qwen-plus'
+        };
+        
+        // 页面加载完成后绑定事件
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取元素
+            const testButton = document.getElementById('test-button');
+            const inputText = document.getElementById('input-text');
+            const outputText = document.getElementById('output-text');
+            const aiFunction = document.getElementById('ai-function');
+            const errorMessage = document.getElementById('error-message');
+            const logContent = document.getElementById('log-content');
+            
+            // 绑定按钮点击事件
+            testButton.addEventListener('click', function(event) {
+                // 阻止所有可能的默认行为和事件冒泡
+                event.preventDefault();
+                event.stopPropagation();
+                
+                // 清空错误信息
+                errorMessage.textContent = '';
+                
+                // 获取输入文本
+                const input = inputText.value.trim();
+                if (!input) {
+                    errorMessage.textContent = '请输入测试文本';
+                    log('错误: 请输入测试文本');
+                    return;
+                }
+                
+                // 获取选择的功能
+                const functionValue = aiFunction.value;
+                const functionName = getFunctionName(functionValue);
+                
+                // 显示处理中
+                outputText.value = '处理中...';
+                
+                // 记录日志
+                log('开始测试AI功能: ' + functionName);
+                log('输入文本: ' + input);
+                
+                // 构建提示词
+                const prompt = buildPrompt(functionValue, input);
+                log('构建的提示词: ' + prompt);
+                
+                // 获取适合当前功能的角色设定
+                const systemPrompt = getSystemPrompt(functionValue);
+                
+                // 构建请求数据
+                const requestData = {
+                    model: aliConfig.model,
+                    messages: [
+                        { role: 'system', content: systemPrompt },
+                        { role: 'user', content: prompt }
+                    ],
+                    temperature: 1.0
+                };
+                
+                log('请求数据: ' + JSON.stringify(requestData, null, 2));
+                
+                // 发送请求（使用回调方式处理响应）
+                log('准备发送请求到: ' + aliConfig.endpoint);
+                
+                // 使用fetch API发送请求
+                fetch(aliConfig.endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + aliConfig.apiKey
+                    },
+                    body: JSON.stringify(requestData)
+                })
+                .then(function(response) {
+                    log('响应状态: ' + response.status);
+                    if (!response.ok) {
+                        throw new Error('API请求失败: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(function(result) {
+                    log('AI响应数据: ' + JSON.stringify(result, null, 2));
+                    
+                    const fullContent = result.choices?.[0]?.message?.content || '';
+                    
+                    if (!fullContent) {
+                        throw new Error('API返回空内容');
+                    }
+                    
+                    log('完整AI回复: ' + fullContent);
+                    
+                    // 显示AI回复
+                    outputText.value = fullContent;
+                    
+                    // 记录日志
+                    log('测试成功，AI返回了内容');
+                })
+                .catch(function(error) {
+                    // 显示错误
+                    errorMessage.textContent = error.message;
+                    outputText.value = '错误: ' + error.message;
+                    log('测试失败: ' + error.message);
+                });
+            });
+            
+            // 获取功能名称
+            function getFunctionName(value) {
+                const functionMap = {
+                    'polish': 'AI润色',
+                    'continue': 'AI续写',
+                    'rewrite': 'AI古风改写',
+                    'translate': 'AI翻译',
+                    'summarize': 'AI摘要'
+                };
+                return functionMap[value] || value;
+            }
+            
+            // 获取AI功能角色设定
+            function getSystemPrompt(functionValue) {
+                switch(functionValue) {
+                    case 'polish':
+                        return '你是一位精通古典文学的文学大师，擅长将文章润色为优美的文言文，保持原意不变，追求文笔典雅、意境深远。';
+                    case 'continue':
+                        return '你是一位擅长古文写作的文学家，能够续写文言文，保持风格一致，情节连贯，文笔流畅自然。';
+                    case 'rewrite':
+                        return '你是一位精通古代汉语的语言学家，能够将现代文或不够规范的文言文改写为纯正的文言文，保持原意，用词精准。';
+                    case 'translate':
+                        return '你是一位精通古今汉语的翻译家，能够准确地将文言文翻译成现代汉语，或将现代汉语翻译成文言文，保持原意和风格。';
+                    case 'summarize':
+                        return '你是一位擅长文章概括的评论家，能够准确地概括文章的主要内容，保留核心观点，语言简洁明了。';
+                    default:
+                        return '你是一个有用的AI助手。';
+                }
+            }
+            
+            // 构建AI提示词
+            function buildPrompt(functionValue, inputText) {
+                switch(functionValue) {
+                    case 'polish':
+                        return '请将以下文章润色为更优美的文言文，保持原意不变：\n\n' + inputText;
+                    case 'continue':
+                        return '请续写以下文言文，保持风格一致，情节连贯：\n\n' + inputText;
+                    case 'rewrite':
+                        return '请将以下内容改写为纯正的文言文，保持原意：\n\n' + inputText;
+                    case 'translate':
+                        return '请将以下内容翻译成现代汉语或文言文（根据原文判断）：\n\n' + inputText;
+                    case 'summarize':
+                        return '请概括以下文章的主要内容：\n\n' + inputText;
+                    default:
+                        return inputText;
+                }
+            }
+            
+            // 日志函数
+            function log(message) {
+                const timestamp = new Date().toLocaleString();
+                logContent.innerHTML += `[${timestamp}] ${message}\n`;
+                logContent.scrollTop = logContent.scrollHeight;
+                console.log(`[${timestamp}] ${message}`);
+            }
+        });
+        
+        // 防止页面意外刷新
+        window.addEventListener('beforeunload', function(e) {
+            // 可以在这里添加提示，但现在只是防止刷新
+        });
+    </script>
+</body>
+</html>

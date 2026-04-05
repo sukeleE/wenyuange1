@@ -1,0 +1,227 @@
+/* 登录注册蒙版样式 - 古风宣纸风格 */
+.auth-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: url('images/登录界面背景.png') no-repeat center center fixed;
+    background-size: cover;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 1;
+    transition: opacity 1s ease-in-out, visibility 1s ease-in-out;
+    pointer-events: auto;
+}
+
+.auth-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.auth-container {
+    background: linear-gradient(135deg, rgba(249, 241, 231, 0.95), rgba(245, 238, 224, 0.95));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 2px solid rgba(179, 196, 205, 0.6);
+    border-radius: 0;
+    padding: 50px 60px;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 
+                0 0 0 1px rgba(255, 255, 255, 0.1),
+                inset 0 2px 0 rgba(255, 255, 255, 0.2);
+    position: relative;
+}
+
+.auth-title {
+    font-family: 'STKaiti', 'KaiTi', 'STHeiti', sans-serif;
+    font-size: 2.5em;
+    color: #5D4037;
+    text-align: center;
+    margin-bottom: 40px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    letter-spacing: 0.3em;
+}
+
+.auth-subtitle {
+    font-family: 'STKaiti', 'KaiTi', 'STHeiti', sans-serif;
+    font-size: 1.2em;
+    color: #795548;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-form {
+    font-family: 'STSong', 'SimSun', serif;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 1.1em;
+    color: #5D4037;
+    margin-bottom: 8px;
+    font-weight: normal;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    font-family: 'STSong', 'SimSun', serif;
+    font-size: 1.1em;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(179, 196, 205, 0.5);
+    color: #212121;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #5D4037;
+    box-shadow: 0 0 0 3px rgba(93, 64, 55, 0.1);
+}
+
+.form-group input::placeholder {
+    color: #999;
+    font-style: italic;
+}
+
+.auth-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.auth-btn {
+    flex: 1;
+    padding: 14px 20px;
+    font-family: 'STKaiti', 'KaiTi', serif;
+    font-size: 1.2em;
+    background: rgba(255, 204, 128, 0.9);
+    color: #5D4037;
+    border: 1px solid rgba(179, 196, 205, 0.5);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.auth-btn:hover {
+    background: rgba(255, 183, 77, 0.9);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.auth-btn:active {
+    transform: translateY(0);
+}
+
+.auth-btn.secondary {
+    background: rgba(220, 230, 240, 0.8);
+    color: #795548;
+}
+
+.auth-btn.secondary:hover {
+    background: rgba(179, 196, 205, 0.9);
+}
+
+.auth-switch {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 1em;
+    color: #795548;
+}
+
+.auth-switch a {
+    color: #5D4037;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.auth-switch a:hover {
+    color: #FFCC80;
+    text-decoration: underline;
+}
+
+.auth-message {
+    text-align: center;
+    margin-top: 15px;
+    padding: 10px;
+    font-family: 'STKaiti', 'KaiTi', serif;
+    font-size: 1em;
+    border-radius: 4px;
+    display: none;
+}
+
+.auth-message.error {
+    display: block;
+    color: #D32F2F;
+    background: rgba(255, 235, 238, 0.8);
+    border: 1px solid rgba(211, 47, 47, 0.3);
+}
+
+.auth-message.success {
+    display: block;
+    color: #388E3C;
+    background: rgba(232, 245, 233, 0.8);
+    border: 1px solid rgba(56, 142, 60, 0.3);
+}
+
+.auth-section {
+    display: block;
+}
+
+.auth-section.hidden {
+    display: none;
+}
+
+/* 装饰元素 */
+.auth-container::before,
+.auth-container::after {
+    content: '';
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border: 2px solid rgba(179, 196, 205, 0.3);
+}
+
+.auth-container::before {
+    top: 15px;
+    left: 15px;
+    border-right: none;
+    border-bottom: none;
+}
+
+.auth-container::after {
+    bottom: 15px;
+    right: 15px;
+    border-left: none;
+    border-top: none;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .auth-container {
+        padding: 40px 30px;
+        width: 95%;
+    }
+    
+    .auth-title {
+        font-size: 2em;
+    }
+    
+    .auth-buttons {
+        flex-direction: column;
+    }
+}
