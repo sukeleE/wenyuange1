@@ -1,4 +1,0 @@
-# AI输入输出日志
-# 格式：时间|类型|内容
-# 类型：input（输入）、function（功能）、output（输出）、error（错误）
-
